@@ -1,0 +1,16 @@
+{
+  "name": "@workspace/root",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm run -r --parallel dev",
+    "build": "pnpm run typecheck && pnpm run -r build",
+    "typecheck": "pnpm run -r typecheck",
+    "typecheck:libs": "pnpm --filter ./lib/** run typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}
