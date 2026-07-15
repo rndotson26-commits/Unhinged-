@@ -1,0 +1,303 @@
+openapi: 3.0.0
+info:
+  title: Unhinged Astrology API
+  version: 1.0.0
+  description: Satirical astrology with real planetary calculations
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /api/sessions:
+    post:
+      operationId: createSession
+      tags:
+        - sessions
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+
+  /api/charts:
+    post:
+      operationId: createChart
+      tags:
+        - charts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateChartRequest'
+      responses:
+        '201':
+          description: Chart created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Chart'
+    get:
+      operationId: listCharts
+      tags:
+        - charts
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of charts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Chart'
+
+  /api/charts/{chartId}:
+    get:
+      operationId: getChart
+      tags:
+        - charts
+      parameters:
+        - name: chartId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Chart details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Chart'
+    delete:
+      operationId: deleteChart
+      tags:
+        - charts
+      parameters:
+        - name: chartId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Chart deleted
+
+  /api/horoscopes:
+    get:
+      operationId: getHoroscope
+      tags:
+        - horoscopes
+      parameters:
+        - name: chartId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [daily, weekly]
+      responses:
+        '200':
+          description: Horoscope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Horoscope'
+
+  /api/synastry:
+    post:
+      operationId: createSynastry
+      tags:
+        - synastry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSynastryRequest'
+      responses:
+        '201':
+          description: Synastry reading created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SynastryReading'
+
+components:
+  schemas:
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+      required:
+        - id
+
+    CreateChartRequest:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        name:
+          type: string
+        birthDate:
+          type: string
+          format: date
+        birthTime:
+          type: string
+          format: time
+        location:
+          type: string
+      required:
+        - sessionId
+        - name
+        - birthDate
+        - location
+
+    Chart:
+      type: object
+      properties:
+        id:
+          type: string
+        sessionId:
+          type: string
+        name:
+          type: string
+        birthDate:
+          type: string
+          format: date
+        birthTime:
+          type: string
+          format: time
+        latitude:
+          type: number
+        longitude:
+          type: number
+        sunSign:
+          type: string
+        moonSign:
+          type: string
+        risingSign:
+          type: string
+        planets:
+          type: object
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - sessionId
+        - name
+        - birthDate
+        - latitude
+        - longitude
+        - sunSign
+        - moonSign
+        - risingSign
+        - planets
+        - createdAt
+
+    Horoscope:
+      type: object
+      properties:
+        id:
+          type: string
+        chartId:
+          type: string
+        type:
+          type: string
+          enum: [daily, weekly]
+        headline:
+          type: string
+        summary:
+          type: string
+        date:
+          type: string
+          format: date
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - chartId
+        - type
+        - headline
+        - summary
+        - date
+        - createdAt
+
+    CreateSynastryRequest:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        chart1Id:
+          type: string
+        chart2Id:
+          type: string
+      required:
+        - sessionId
+        - chart1Id
+        - chart2Id
+
+    SynastryReading:
+      type: object
+      properties:
+        id:
+          type: string
+        sessionId:
+          type: string
+        chart1Id:
+          type: string
+        chart2Id:
+          type: string
+        intro:
+          type: string
+        aspects:
+          type: array
+          items:
+            type: object
+        strength:
+          type: number
+        chaos:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - sessionId
+        - chart1Id
+        - chart2Id
+        - intro
+        - aspects
+        - strength
+        - chaos
+        - createdAt
